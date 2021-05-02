@@ -11,9 +11,7 @@ import VirtualCoinKit
 
 struct CoinsView: View {
     @Environment(\.managedObjectContext) private var managedObjectContext
-    @EnvironmentObject var cryptoCompareClient: CryptoCompareClient
-    
-    var title: String
+    @EnvironmentObject var appViewModel: AppViewModel
 
 //    @FetchRequest(
 //        sortDescriptors: [NSSortDescriptor(keyPath: \Favourite.coinSymbol, ascending: true)],
@@ -21,19 +19,14 @@ struct CoinsView: View {
 //    private var items: FetchedResults<Favourite>
 
     var body: some View {
-        if cryptoCompareClient.coins.count == 0 {
-            Text("Loading...")
-                .onAppear {
-                    cryptoCompareClient.loadCoinsList()
-                }
-        }
-        else {
-            List(cryptoCompareClient.coins) { coin in
-                NavigationLink(destination: CoinView(coin: coin)) {
+        if let coins = appViewModel.coins {
+            List(coins) { coin in
+                NavigationLink(destination:CoinView(coin: coin).environmentObject(appViewModel)) {
                     CoinRowView(coin: coin)
+                        .environmentObject(appViewModel)
                 }
             }
-            .navigationTitle(title)
+            .navigationTitle("All currencies")
             .toolbar {
                 ToolbarItem(placement: .navigationBarTrailing) {
                     Button(action: {
@@ -44,13 +37,16 @@ struct CoinsView: View {
                 }
             }
         }
+        else {
+            Text("Loading...")
+        }
     }
 }
 
 struct CoinsView_Previews: PreviewProvider {
     static var previews: some View {
-        CoinsView(title: "Favourites")
-            .environmentObject(CryptoCompareClient())
+        CoinsView()
+            .environmentObject(AppViewModel())
             .environment(\.managedObjectContext, CoreDataHandler.preview.container.viewContext)
     }
 }
